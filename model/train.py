@@ -1,7 +1,7 @@
 """Chunk 3: Train a 1D-CNN and compare it with two baselines.
 Input : data.npz (from preprocess.py)
 Output: model.keras, results.csv
-Run: python train_model.py     (needs: pip install tensorflow scikit-learn pandas)
+Run: python model/train.py     (needs: pip install tensorflow scikit-learn pandas)
 Tip: this runs fine on Google Colab too (upload data.npz first).
 """
 import numpy as np

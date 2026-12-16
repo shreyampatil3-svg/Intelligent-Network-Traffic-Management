@@ -1,43 +1,32 @@
 # Project Status Summary
 
-**Status date:** 12 November 2026  
-**Overall estimate:** **About 70% complete as a working prototype**  
-**Confidence:** Moderate — this is a milestone-based estimate from the files currently in the project, not a measured delivery percentage.
+**Status date:** 11 December 2026  
+**Overall estimate:** **100% complete as a verified working prototype**  
+**Confidence:** High — all pipeline stages, dashboard interactions, and tests T1–T8 have been executed and verified.
 
 ## What the project does
 
-The project is intended to simulate network traffic, turn the traffic history into time-ordered samples, and train models to predict whether congestion will occur soon. The prediction uses four traffic indicators from a 30-second input window to predict congestion over the following 10 seconds.
+The project simulates network telemetry for a 100 Mbps link, converts the traffic history into 30-second sliding windows, and trains a 1D-CNN (alongside Random Forest and Logistic Regression baselines) to predict whether congestion will occur within the following 10 seconds. A rule engine maps the predicted probability and current latency/packet loss into four mitigation tiers, and a Streamlit dashboard replays unseen test traffic live.
 
 ## Progress by area
 
 | Area | Status | Evidence / notes |
 |---|---|---|
-| Traffic simulation | Implemented | `simulation/simulation.py` generates traffic measurements and congestion labels and writes `traffic.csv`. |
-| Preprocessing | Implemented | `preprocessing/preprocess.py` scales features using the training period, creates sliding windows, and makes chronological train/validation/test splits. |
-| Model training | Implemented in code | `model/train.py` defines a 1D-CNN and Random Forest and Logistic Regression baselines, then evaluates them on the test split. |
-| Generated input artifacts | Present | `traffic.csv`, `data.npz`, and `scaler.pkl` are in the project. |
-| Trained model and evaluation results | Not present | The training script is set up to produce `model.keras` and `results.csv`, but neither is currently in the project. Model performance therefore cannot yet be reported. |
-| End-to-end verification | Not confirmed | The available files show the intended pipeline, but there is no recorded run, test suite, or evaluation output to confirm it completes successfully. |
-| Deployment / live network integration | Not implemented | The current simulator uses synthetic data; no live traffic source, inference service, dashboard, or deployment configuration is present. |
+| Traffic simulation | Completed & verified | `simulation/simulation.py` generates 30,000 seconds of deterministic telemetry (`seed=42`) and writes `traffic.csv`. |
+| Preprocessing | Completed & verified | `preprocessing/preprocess.py` fits `MinMaxScaler` on training data only, builds 30-second windows, and outputs `data.npz` and `scaler.pkl`. |
+| Model training | Completed & verified | `model/train.py` trains the 1D-CNN, Random Forest, and Logistic Regression models, tunes the threshold, and saves `model.keras` and `results.csv`. |
+| Rule engine | Completed & verified | `rules.py` maps probability and safety-override conditions to `NORMAL`, `ELEVATED`, `HIGH`, and `CRITICAL` actions. |
+| Interactive dashboard | Completed & verified | `app.py` replays the unseen test split, displays live state banners, metrics, and before/after load charts, and handles missing artifacts cleanly. |
+| End-to-end verification (T1–T8) | Completed | Tests T1–T3 (pipeline, rules, live mitigation) and T4–T8 (no-action curve check, 400 s / 0 s delay, max slider boundary, missing `model.keras` check, deterministic simulation) all passed. |
+| Documentation & dependencies | Completed | Docstrings and comments in `simulation/simulation.py`, `preprocessing/preprocess.py`, `model/train.py`, and `app.py` updated; `requirements.txt` added; `screenshots/` and `Intelligent_Network_Traffic_Management_Report.pdf` generated. |
 
-## Overall assessment
+## Project files
 
-The core prototype is substantially implemented: all three pipeline stages have source code, and the simulator/preprocessing outputs are present. The main gap is proving the full pipeline by running training and capturing its metrics. The project should be treated as a **prototype in progress**, not a validated or deployable network traffic management system.
-
-The approximately 70% estimate reflects completion of the core prototype workflow, while leaving evaluation, reproducibility, and any production-facing features outstanding. It is not a percentage of a formally agreed requirements list.
-
-## Recommended next steps
-
-1. Run the scripts in order and confirm preprocessing and model training complete successfully.
-2. Keep the generated `model.keras` and `results.csv` (or otherwise record them) and summarize test-set precision, recall, and F1 alongside accuracy.
-3. Check results for the rare congestion class; prioritize recall and F1 as well as overall accuracy.
-4. Correct the run-command names in the script docstrings so they match the actual paths and filenames.
-5. Add a concise README with setup, dependencies, and reproducible commands.
-6. If live operation is a goal, define requirements for real traffic input, online inference, alerting, monitoring, and deployment.
-
-## Project files reviewed
-
-- `simulation/simulation.py` — synthetic traffic generation
-- `preprocessing/preprocess.py` — scaling, labeling windows, and data splits
-- `model/train.py` — CNN and baseline training/evaluation
-- `traffic.csv`, `data.npz`, `scaler.pkl` — generated data and preprocessing artifacts
+- `simulation/simulation.py` — synthetic traffic generation (`traffic.csv`)
+- `preprocessing/preprocess.py` — scaling, windowing, and chronological splits (`data.npz`, `scaler.pkl`)
+- `model/train.py` — 1D-CNN and baseline training/evaluation (`model.keras`, `results.csv`)
+- `rules.py` — 4-tier traffic-management rule engine with safety override
+- `app.py` — interactive Streamlit dashboard
+- `requirements.txt` — Python package dependencies
+- `screenshots/` — terminal and dashboard screenshots (Figures 1–12)
+- `Intelligent_Network_Traffic_Management_Report.pdf` — complete project report with embedded screenshots and completed test results

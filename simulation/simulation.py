@@ -1,7 +1,7 @@
 """Chunk 1: Network traffic simulator.
 Creates traffic.csv with one row per second:
 packets_per_sec, bandwidth_mbps, latency_ms, packet_loss_pct, congested (0/1)
-Run: python simulator.py
+Run: python simulation/simulation.py
 """
 import numpy as np
 import pandas as pd
@@ -38,7 +38,7 @@ df = pd.DataFrame({
     "packet_loss_pct": loss.round(2),
 })
 
-# 4) Label: congested when latency and loss are both high (noisy, not a pure rule on one column)
+# 4) Label: congested when latency or packet loss is high
 df["congested"] = ((df.latency_ms > 60) | (df.packet_loss_pct > 2)).astype(int)
 
 df.to_csv("traffic.csv", index=False)

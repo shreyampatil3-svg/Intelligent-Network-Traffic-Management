@@ -1,7 +1,7 @@
 """Chunk 2: Preprocess traffic.csv into CNN-ready windows.
-Input : traffic.csv (from simulator.py)
+Input : traffic.csv (from simulation/simulation.py)
 Output: data.npz  (X_train, y_train, X_val, y_val, X_test, y_test) and scaler.pkl
-Run: python preprocess.py     (needs: pip install scikit-learn joblib)
+Run: python preprocessing/preprocess.py     (needs: pip install scikit-learn joblib)
 """
 import numpy as np
 import pandas as pd
